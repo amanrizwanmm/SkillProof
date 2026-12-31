@@ -1,0 +1,57 @@
+CREATE DATABASE IF NOT EXISTS skillproof_db;
+USE skillproof_db;
+
+CREATE TABLE IF NOT EXISTS users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+ email VARCHAR(150) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ role ENUM('user','admin') NOT NULL DEFAULT 'user',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS profiles (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL UNIQUE,
+ education VARCHAR(150) DEFAULT '',
+ bio TEXT,
+ contact VARCHAR(40) DEFAULT '',
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS skills (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ name VARCHAR(100) NOT NULL,
+ level ENUM('Beginner','Intermediate','Advanced') NOT NULL DEFAULT 'Beginner',
+ category VARCHAR(100) DEFAULT '',
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS projects (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ title VARCHAR(150) NOT NULL,
+ description TEXT,
+ technologies VARCHAR(255) DEFAULT '',
+ project_url VARCHAR(500) DEFAULT '',
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS certificates (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ title VARCHAR(150) NOT NULL,
+ issuer VARCHAR(150) DEFAULT '',
+ issue_date DATE NULL,
+ credential_url VARCHAR(500) DEFAULT '',
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS verification_requests (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ certificate_id INT NOT NULL,
+ user_id INT NOT NULL,
+ status ENUM('Pending','Approved','Rejected') NOT NULL DEFAULT 'Pending',
+ remarks VARCHAR(500) DEFAULT '',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ reviewed_at TIMESTAMP NULL,
+ FOREIGN KEY (certificate_id) REFERENCES certificates(id) ON DELETE CASCADE,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
