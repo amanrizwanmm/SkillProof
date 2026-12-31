@@ -1,9 +1,12 @@
 const express = require('express');
 const crypto = require('crypto');
+const cors = require('cors');
 const pool = require('./database');
-
 const app = express();
+
+app.use(cors());
 app.use(express.json());
+
 const sessions = new Map();
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
