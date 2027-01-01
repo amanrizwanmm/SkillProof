@@ -5,7 +5,7 @@ const pool = require('./database');
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '4mb' }));
 
 const sessions = new Map();
 
@@ -72,20 +72,74 @@ app.get('/api/dashboard', auth, asyncRoute(async (req, res) => {
 }));
 
 app.get('/api/profile', auth, asyncRoute(async (req, res) => {
-  const [rows] = await pool.execute(
-    'SELECT u.name,u.email,p.education,p.bio,p.contact FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=?',
-    [req.user.id]);
-  res.json(rows[0]);
+    const [rows] = await pool.execute(
+        `SELECT
+            u.name,
+            u.email,
+            p.education,
+            p.bio,
+            p.contact,
+            p.photo,
+            (p.user_id IS NOT NULL) AS profileCompleted
+         FROM users u
+         LEFT JOIN profiles p ON p.user_id = u.id
+         WHERE u.id = ?`,
+        [req.user.id]
+    );
+
+    res.json(rows[0]);
 }));
+
 app.put('/api/profile', auth, asyncRoute(async (req, res) => {
-  const { name, education='', bio='', contact='' } = req.body;
-  if (!name?.trim()) return res.status(400).json({ message: 'Name is required.' });
-  await pool.execute('UPDATE users SET name=? WHERE id=?', [name.trim(), req.user.id]);
-  await pool.execute(`INSERT INTO profiles (user_id,education,bio,contact) VALUES (?,?,?,?)
-    ON DUPLICATE KEY UPDATE education=VALUES(education),bio=VALUES(bio),contact=VALUES(contact)`,
-    [req.user.id, education, bio, contact]);
-  req.user.name = name.trim();
-  res.json({ message: 'Profile updated.' });
+    const {
+        name,
+        education = '',
+        bio = '',
+        contact = '',
+        photo = null
+    } = req.body;
+
+    if (!name?.trim()) {
+        return res.status(400).json({
+            message: 'Name is required.'
+        });
+    }
+
+    if (
+        photo &&
+        (
+            typeof photo !== 'string' ||
+            !/^data:image\/(jpeg|jpg|png|webp);base64,/.test(photo) ||
+            photo.length > 3_000_000
+        )
+    ) {
+        return res.status(400).json({
+            message: 'Please upload a valid image smaller than 2 MB.'
+        });
+    }
+
+    await pool.execute(
+        'UPDATE users SET name = ? WHERE id = ?',
+        [name.trim(), req.user.id]
+    );
+
+    await pool.execute(
+        `INSERT INTO profiles
+            (user_id, education, bio, contact, photo)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+            education = VALUES(education),
+            bio = VALUES(bio),
+            contact = VALUES(contact),
+            photo = VALUES(photo)`,
+        [req.user.id, education, bio, contact, photo]
+    );
+
+    req.user.name = name.trim();
+
+    res.json({
+        message: 'Profile saved successfully.'
+    });
 }));
 
 const resources = {
@@ -147,6 +201,57 @@ app.get('/api/admin/users', auth, adminOnly, asyncRoute(async (req,res) => {
   const [rows] = await pool.execute('SELECT id,name,email,role,created_at FROM users WHERE name LIKE ? OR email LIKE ? ORDER BY id DESC',[q,q]);
   res.json(rows);
 }));
+
+app.get('/api/admin/users/:id', auth, adminOnly, asyncRoute(async (req, res) => {
+    const userId = req.params.id;
+
+    const [[user]] = await pool.execute(
+        `SELECT u.id, u.name, u.email, u.role, u.created_at,
+                p.education, p.bio, p.contact, p.photo
+         FROM users u
+         LEFT JOIN profiles p ON p.user_id = u.id
+         WHERE u.id = ?`,
+        [userId]
+    );
+
+    if (!user) {
+        return res.status(404).json({ message: 'User not found.' });
+    }
+
+    const [skills] = await pool.execute(
+        'SELECT id, name, level, category FROM skills WHERE user_id = ? ORDER BY id DESC',
+        [userId]
+    );
+
+    const [projects] = await pool.execute(
+        'SELECT id, title, description, technologies, project_url FROM projects WHERE user_id = ? ORDER BY id DESC',
+        [userId]
+    );
+
+    const [certificates] = await pool.execute(
+        'SELECT id, title, issuer, issue_date, credential_url FROM certificates WHERE user_id = ? ORDER BY id DESC',
+        [userId]
+    );
+
+    const [requests] = await pool.execute(
+        `SELECT vr.id, vr.status, vr.remarks, vr.created_at,
+                c.title AS certificate_title, c.issuer
+         FROM verification_requests vr
+         JOIN certificates c ON c.id = vr.certificate_id
+         WHERE vr.user_id = ?
+         ORDER BY vr.id DESC`,
+        [userId]
+    );
+
+    res.json({
+        user,
+        skills,
+        projects,
+        certificates,
+        requests
+    });
+}));
+
 app.get('/api/admin/requests', auth, adminOnly, asyncRoute(async (req,res) => {
   const [rows] = await pool.execute(`SELECT vr.id,vr.status,vr.remarks,vr.created_at,u.name AS user_name,u.email,
     c.title AS certificate_title,c.issuer FROM verification_requests vr

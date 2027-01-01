@@ -929,6 +929,7 @@ h2 {
 
 /* Dashboard mobile layout */
 
+
 @media(max-width:850px) {
     .dashboard-stats {
         grid-template-columns: repeat(2,1fr);
@@ -937,13 +938,40 @@ h2 {
     .dashboard-actions {
         grid-template-columns: repeat(2,1fr);
     }
+}
+
+@media(max-width:560px) {
+    .dashboard-hero {
+        padding: 27px 22px;
+        min-height: 230px;
+    }
 
     .dashboard-hero-symbol {
-        width: 110px;
-        height: 110px;
-        font-size: 32px;
+        display: none;
+    }
+
+    .dashboard-stats {
+        gap: 10px;
+    }
+
+    .dashboard-stat {
+        padding: 16px;
+    }
+
+    .dashboard-stat strong {
+        font-size: 29px;
+    }
+
+    .dashboard-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-bottom {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
+
 
 @media(max-width:560px) {
     .dashboard-hero {
@@ -1204,4 +1232,783 @@ body > * {
     .dashboard-action-card::after {
         animation: none !important;
     }
+}
+
+/* =========================================
+   PORTFOLIO OVERVIEW - 3D COVERFLOW
+========================================= */
+
+.coverflow-wrapper {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 8px;
+    margin: 30px 0 10px;
+    perspective: 1100px;
+}
+
+.coverflow-track {
+    position: relative;
+    display: block !important;
+    height: 245px;
+    min-width: 0;
+    overflow: hidden;
+    perspective: 1100px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+}
+
+.coverflow-track:active {
+    cursor: grabbing;
+}
+
+.coverflow-card {
+    position: absolute;
+    top: 12px;
+    left: calc(50% + var(--shift));
+    width: min(250px, 65%);
+    height: 205px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transform:
+        translateX(-50%)
+        rotateY(var(--rotation))
+        scale(0.78);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+    transition:
+        left 0.65s cubic-bezier(.22,.75,.25,1),
+        transform 0.65s cubic-bezier(.22,.75,.25,1),
+        opacity 0.5s ease,
+        filter 0.5s ease;
+    backface-visibility: hidden;
+}
+
+.coverflow-card[style*="--offset: 0"],
+.coverflow-card.is-active {
+    transform: translateX(-50%) rotateY(0deg) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 5;
+    filter: brightness(1.1);
+}
+
+.coverflow-card[style*="--offset: 1"],
+.coverflow-card[style*="--offset: -1"] {
+    opacity: 0.8;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 3;
+}
+
+.coverflow-card:hover {
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+}
+
+/* =========================================
+   MANAGE PORTFOLIO - STACKED CARD SLIDER
+========================================= */
+
+.stacked-wrapper {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 8px;
+    margin: 25px 0 10px;
+}
+
+.stacked-track {
+    position: relative;
+    display: block !important;
+    height: 290px;
+    min-width: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+}
+
+.stacked-track:active {
+    cursor: grabbing;
+}
+
+.stacked-card {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    width: min(440px, 85%);
+    height: 225px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transform:
+        translateX(-50%)
+        translateY(var(--stack-y))
+        scale(var(--stack-scale))
+        rotate(var(--stack-rotation));
+    transform-origin: center center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: calc(10 - var(--depth));
+    transition:
+        transform 0.65s cubic-bezier(.22,.75,.25,1),
+        opacity 0.5s ease,
+        filter 0.5s ease;
+}
+
+.stacked-card[style*="--depth: 0"],
+.stacked-card.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 10;
+    transform: translateX(-50%) translateY(0) scale(1) rotate(0deg);
+}
+
+.stacked-card[style*="--depth: 1"],
+.stacked-card[style*="--depth: 2"] {
+    opacity: 0.85;
+    visibility: visible;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: calc(10 - var(--depth));
+}
+
+.stacked-card[style*="--depth: 2"] {
+    opacity: 0.55;
+    filter: brightness(0.65);
+}
+.stacked-track {
+    height: 265px;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}.stacked-card {
+    cursor: pointer;
+}
+
+.stacked-card.is-active:hover {
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+
+/* =========================================
+   CAROUSEL ARROWS
+========================================= */
+
+.carousel-arrow {
+    width: 40px;
+    height: 48px;
+    border: 1px solid rgba(255,110,145,0.35);
+    border-radius: 12px;
+    background: linear-gradient(145deg,#9c002b,#4b0018);
+    color: white;
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.3s ease;
+    z-index: 15;
+}
+
+.carousel-arrow:hover {
+    background: linear-gradient(145deg,#ed1647,#8d0028);
+    transform: scale(1.08);
+    box-shadow: 0 5px 18px rgba(220,20,60,0.3);
+}
+
+/* =========================================
+   CAROUSEL INDICATORS
+========================================= */
+
+.carousel-indicators {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin: 17px 0 30px;
+}
+
+.carousel-indicators button {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    background: #75404f;
+    cursor: pointer;
+    transition: 0.35s ease;
+}
+
+.carousel-indicators button.active {
+    width: 27px;
+    background: #ff6b91;
+    box-shadow: 0 0 12px rgba(255,105,145,0.65);
+}
+
+/* =========================================
+   RESPONSIVE CAROUSELS
+========================================= */
+
+@media(max-width:650px) {
+    .coverflow-wrapper,
+    .stacked-wrapper {
+        grid-template-columns: 30px minmax(0,1fr) 30px;
+        gap: 4px;
+    }
+
+    .carousel-arrow {
+        width: 30px;
+        height: 42px;
+        font-size: 25px;
+    }
+
+    .coverflow-track {
+        height: 220px;
+    }
+
+    .coverflow-card {
+        width: 75%;
+        height: 185px;
+    }
+
+    .stacked-track {
+        height: 265px;
+    }
+
+    .stacked-card {
+        width: 90%;
+        height: 210px;
+    }
+
+    .coverflow-card[style*="--offset: 1"],
+    .coverflow-card[style*="--offset: -1"] {
+        opacity: 0.45;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .coverflow-card,
+    .stacked-card,
+    .carousel-arrow,
+    .carousel-indicators button {
+        transition-duration: 0.01ms;
+    }
+}
+/* CENTER DASHBOARD SECTION HEADINGS */
+.dashboard-section-heading {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+}
+
+.dashboard-section-heading > div {
+    width: 100%;
+    text-align: center;
+}
+
+.dashboard-section-heading h2,
+.dashboard-section-heading p {
+    text-align: center;
+}
+/* BIGGER PORTFOLIO OVERVIEW CARDS */
+.coverflow-track {
+    height: 350px;
+}
+
+.coverflow-card {
+    width: min(390px, 82%);
+    height: 290px;
+    top: 15px;
+}
+
+.coverflow-card strong {
+    font-size: 52px;
+}
+
+.coverflow-card .dashboard-stat-top {
+    font-size: 18px;
+}
+
+.coverflow-card small {
+    font-size: 15px;
+}
+
+/* BIGGER MANAGE PORTFOLIO CARDS */
+.stacked-track {
+    height: 390px;
+}
+
+.stacked-card {
+    width: min(600px, 92%);
+    height: 300px;
+    top: 20px;
+}
+
+.stacked-card h3 {
+    font-size: 28px;
+}
+
+.stacked-card p {
+    font-size: 17px;
+}
+
+.stacked-card > span {
+    font-size: 16px;
+}
+
+/* Larger Manage Your Portfolio carousel */
+.stacked-track {
+    height: 370px;
+}
+
+.stacked-card {
+    width: min(560px, 90%);
+    height: 285px;
+    top: 20px;
+}
+
+.stacked-card h3 {
+    font-size: 25px;
+}
+
+.stacked-card p {
+    font-size: 16px;
+}
+
+.stacked-card > span {
+    font-size: 15px;
+}
+/* Keep mouse-wheel interaction inside the carousels */
+.coverflow-track,
+.stacked-track {
+    overscroll-behavior: contain;
+}
+/* PROFILE PAGE */
+.profile-page {
+    width: 100%;
+}
+
+.profile-display {
+    margin-top: 25px;
+    padding: 35px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #38101e, #210b13);
+    border: 1px solid rgba(255, 100, 140, 0.2);
+}
+
+.profile-display-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.profile-photo {
+    width: 125px;
+    height: 125px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(145deg, #a90032, #520019);
+    border: 3px solid #ed426b;
+}
+
+.profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-photo svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: white;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.profile-display-name h2 {
+    color: white;
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.profile-display-name p {
+    color: #e5aabb;
+    margin: 0;
+}
+
+.profile-display-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 30px;
+    padding: 30px 0;
+}
+
+.profile-display-details span {
+    display: block;
+    color: #e77b9a;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.profile-display-details p {
+    color: #fff;
+    font-size: 16px;
+    margin: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.profile-display-details .profile-bio {
+    grid-column: 1 / -1;
+}
+
+.profile-display-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+/* PHOTO UPLOAD FORM */
+.profile-photo-upload {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 25px;
+    padding: 20px;
+    background: rgba(130, 0, 35, 0.18);
+    border: 1px solid rgba(255,100,140,0.2);
+    border-radius: 14px;
+}
+
+.profile-edit-photo {
+    width: 105px;
+    height: 105px;
+}
+
+.profile-photo-upload label {
+    display: block;
+    color: white;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.profile-photo-upload input {
+    display: block;
+    max-width: 100%;
+    color: #f5dce4;
+}
+
+.profile-photo-upload small {
+    display: block;
+    color: #c99eae;
+    margin-top: 9px;
+}
+
+.profile-form {
+    margin-top: 25px;
+}
+
+.profile-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-cancel-button {
+    padding: 12px 22px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 9px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.profile-cancel-button:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.profile-loading {
+    color: white;
+    padding: 30px;
+}
+
+/* DASHBOARD PROFILE PHOTO */
+.dashboard-hero-symbol {
+    width: 145px;
+    height: 145px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #a90032, #520019);
+    border: 3px solid #ed426b;
+}
+
+.dashboard-hero-symbol img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dashboard-hero-symbol svg {
+    width: 65%;
+    height: 65%;
+    fill: none;
+    stroke: white;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* MOBILE PROFILE LAYOUT */
+@media(max-width:600px) {
+    .profile-display {
+        padding: 22px;
+    }
+
+    .profile-display-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .profile-display-details {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .profile-display-details .profile-bio {
+        grid-column: auto;
+    }
+
+    .profile-photo-upload {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-hero-symbol {
+        width: 95px;
+        height: 95px;
+    }
+}
+
+/* RESOURCE MANAGEMENT */
+
+.resource-section,
+.resource-form-section {
+    margin-top: 32px;
+}
+
+.resource-top,
+.resource-form-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.resource-top h2,
+.resource-form-heading h2 {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 23px;
+}
+
+.resource-top p,
+.resource-form-heading p {
+    margin: 0;
+    color: #d6aab8;
+    font-size: 14px;
+}
+
+.resource-record {
+    align-items: center;
+    gap: 20px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px;
+    background: rgba(85, 10, 34, 0.45);
+}
+
+.resource-record-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.resource-record-info h3 {
+    margin: 0 0 9px;
+    color: #fff;
+    font-size: 18px;
+}
+
+.resource-record-info p {
+    margin: 0 0 7px;
+    color: #e2c4ce;
+    line-height: 1.6;
+}
+
+.resource-record-info small {
+    color: #d6aab8;
+    font-size: 13px;
+}
+
+.resource-record-info a {
+    display: inline-block;
+    margin-top: 7px;
+    color: #ff829f;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.resource-record-info a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.resource-record-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.resource-form-section {
+    padding-top: 12px;
+}
+
+.resource-form {
+    margin-top: 18px;
+}
+
+.resource-form-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.resource-form-buttons button {
+    cursor: pointer;
+}
+
+@media (max-width: 650px) {
+    .resource-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .resource-top .search {
+        width: 100%;
+    }
+
+    .resource-record {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .resource-record-actions {
+        align-self: flex-end;
+    }
+}
+
+/* PROFILE SKILLS */
+
+.profile-skills-section {
+    margin-top: 32px;
+    padding-top: 25px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+.profile-skills-section h2 {
+    color: #fff;
+    font-size: 22px;
+    margin: 0 0 8px;
+}
+
+.profile-skills-description {
+    color: #d6aab8;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+.profile-skills-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.profile-skill-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 19px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    background: rgba(85,10,34,0.45);
+}
+
+.profile-skill-item h3 {
+    color: #fff;
+    font-size: 16px;
+    margin: 0;
+}
+
+.profile-skill-item span {
+    color: #ff9bb2;
+    background: rgba(220,35,80,0.15);
+    border: 1px solid rgba(255,130,160,0.25);
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.back-dashboard-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 10px;
+    padding: 11px 19px;
+    background: #64102e;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.back-dashboard-button:hover {
+    background: #a61945;
+    transform: translateX(-3px);
+}.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
